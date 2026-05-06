@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eternally Yours — Wedding Organizer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Noto+Serif+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --f-en: 'Playfair Display', Georgia, serif;
+      --f-hi: 'Noto Serif Devanagari', serif;
+      --f: var(--f-en);
+      --bg-cream: #F7F0E6; --bg-warm: #EFE5D5; --bg-deep: #E5D8C4;
+      --bg-dark: #111009;  --bg-brown: #1E170D;
+      --text-1: #0D0B06; --text-2: #241D12; --text-3: #5C4F3A;
+      --text-lt: #F7F0E6; --text-lt2: rgba(247,240,230,0.75); --text-lt3: rgba(247,240,230,0.50);
+      --gold: #C09040; --gold-lt: #D9AE68;
+      --bd: rgba(13,11,6,0.14); --bd-dk: rgba(247,240,230,0.10);
+      --max: 1240px;
+    }
+    html[lang="hi"] { --f: var(--f-hi); }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--f);
+      font-size: 20px; line-height: 1.65;
+      background: var(--bg-cream); color: var(--text-1);
+      overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+
+    /* ═══ LANGUAGE SWITCHER ═══ */
+    .lang-switch {
+      display: flex; align-items: center; gap: 0;
+      border: 2px solid var(--bd); overflow: hidden; flex-shrink: 0;
+    }
+    .lang-btn {
+      font-family: var(--f-en); font-size: 0.88rem; font-weight: 700;
+      letter-spacing: 0.1em; padding: 0.45rem 1rem;
+      background: transparent; border: none; cursor: pointer;
+      color: var(--text-3); transition: all 0.22s; user-select: none;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .lang-btn.active {
+      background: var(--text-1); color: var(--text-lt);
+    }
+    .lang-btn:not(.active):hover { background: var(--bg-warm); color: var(--text-1); }
+    .lang-sep { width: 1px; background: var(--bd); align-self: stretch; flex-shrink: 0; }
+    .lang-flag { font-size: 1rem; line-height: 1; }
+
+    /* ═══ NAV ═══ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      background: rgba(247,240,230,0.97); backdrop-filter: blur(14px);
+      border-bottom: 2px solid var(--bd);
+    }
+    .nav-inner {
+      max-width: var(--max); margin: 0 auto; padding: 0 3rem; height: 80px;
+      display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+    }
+    .logo { text-decoration: none; display: flex; flex-direction: column; line-height: 1; flex-shrink: 0; }
+    .logo-name { font-family: var(--f-en); font-size: 1.75rem; font-weight: 700; letter-spacing: 0.04em; color: var(--text-1); }
+    .logo-sub { font-family: var(--f-en); font-size: 0.78rem; font-weight: 400; font-style: italic; letter-spacing: 0.2em; color: var(--gold); margin-top: 3px; }
+    .nav-links { display: flex; align-items: center; gap: 2rem; list-style: none; flex: 1; justify-content: center; }
+    .nav-links a {
+      font-family: var(--f); font-size: 0.95rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--text-2); text-decoration: none; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-right { display: flex; align-items: center; gap: 1rem; flex-shrink: 0; }
+    .nav-cta {
+      font-family: var(--f); font-size: 0.92rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: var(--text-1); color: var(--text-lt);
+      padding: 0.65rem 1.6rem; text-decoration: none; transition: background 0.25s; white-space: nowrap;
+    }
+    .nav-cta:hover { background: var(--gold); }
+    .mob-btn { display: none; background: none; border: none; cursor: pointer; color: var(--text-1); }
+    .mob-menu { display: none; background: var(--bg-cream); border-top: 2px solid var(--bd); padding: 1.5rem 3rem; }
+    .mob-menu a {
+      display: block; font-family: var(--f); font-size: 1.15rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2);
+      text-decoration: none; padding: 1rem 0; border-bottom: 1px solid var(--bd);
+    }
+    .mob-menu a:last-child { border-bottom: none; }
+    .mob-menu.open { display: block; }
+    .mob-lang { display: none; padding: 1rem 3rem 1.5rem; background: var(--bg-cream); }
+    .mob-menu.open + .mob-lang { display: flex; gap: 0; border-top: 1px solid var(--bd); }
+
+    @media (max-width: 1000px) { .nav-links { gap: 1.25rem; } }
+    @media (max-width: 860px) {
+      .nav-links { display: none; } .nav-cta { display: none; }
+      .mob-btn { display: block; }
+    }
+
+    /* ═══ HERO ═══ */
+    .hero { display: grid; grid-template-columns: 55% 45%; min-height: 100vh; padding-top: 80px; }
+    .hero-l {
+      background: var(--bg-dark); display: flex; flex-direction: column;
+      justify-content: center; padding: 7rem 5rem 7rem 6rem; position: relative; overflow: hidden;
+    }
+    .hero-l::after {
+      content: ''; position: absolute; right: 0; top: 8%; bottom: 8%; width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--gold) 45%, var(--gold) 55%, transparent); opacity: 0.4;
+    }
+    .hero-eyebrow {
+      font-size: 1rem; font-weight: 400; font-style: italic; letter-spacing: 0.24em; color: var(--gold-lt);
+      display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;
+    }
+    .hero-eyebrow::before { content: ''; width: 44px; height: 1px; background: var(--gold); }
+    .hero-title {
+      font-size: clamp(3.2rem, 5.5vw, 5.8rem); font-weight: 700;
+      color: var(--text-lt); line-height: 1.05; letter-spacing: 0.01em; margin-bottom: 2rem;
+    }
+    .hero-title em { font-style: italic; font-weight: 600; color: var(--gold-lt); }
+    .hero-body {
+      font-size: 1.2rem; font-weight: 400; line-height: 1.85;
+      color: var(--text-lt2); max-width: 440px; margin-bottom: 3rem;
+    }
+    .hero-btns { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+    .btn-gold {
+      font-family: var(--f); font-size: 1rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+      background: var(--gold); color: #fff; padding: 1.1rem 2.75rem; border: none; cursor: pointer;
+      text-decoration: none; display: inline-block; transition: background 0.25s;
+    }
+    .btn-gold:hover { background: var(--gold-lt); }
+    .btn-ghost {
+      font-family: var(--f); font-size: 1rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+      background: transparent; color: var(--text-lt); padding: 1.1rem 2.75rem;
+      border: 2px solid rgba(247,240,230,0.3); cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.25s;
+    }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+    .hero-r { background: var(--bg-deep); display: flex; align-items: center; justify-content: center; padding: 5rem 4rem; }
+    .hero-card {
+      width: 100%; max-width: 370px; aspect-ratio: 3/4;
+      background: var(--bg-brown); position: relative; display: flex; align-items: flex-end; overflow: hidden;
+    }
+    .hero-card-frame { position: absolute; top: 1.5rem; left: 1.5rem; right: 1.5rem; bottom: 5rem; border: 1px solid rgba(192,144,64,0.4); }
+    .hero-card-info {
+      position: relative; z-index: 2; padding: 2rem; width: 100%;
+      background: linear-gradient(to top, rgba(17,16,9,0.97), transparent);
+    }
+    .hero-card-tag { font-size: 0.85rem; font-weight: 400; font-style: italic; letter-spacing: 0.16em; color: var(--gold); display: block; margin-bottom: 0.4rem; }
+    .hero-card-name { font-size: 1.65rem; font-weight: 600; font-style: italic; color: var(--text-lt); display: block; }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-l { padding: 5.5rem 2.5rem 3.5rem; }
+      .hero-r { min-height: 300px; padding: 3rem 2.5rem; }
+    }
+
+    /* ═══ STATS ═══ */
+    .stats { background: var(--bg-dark); }
+    .stats-inner { max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: repeat(4,1fr); border-left: 1px solid var(--bd-dk); }
+    .stat { padding: 3rem 2rem; text-align: center; border-right: 1px solid var(--bd-dk); }
+    .stat-n { font-family: var(--f-en); font-size: 3.5rem; font-weight: 700; font-style: italic; color: var(--gold-lt); display: block; line-height: 1; }
+    .stat-l { font-size: 0.88rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-lt3); margin-top: 0.6rem; display: block; }
+    @media (max-width: 600px) { .stats-inner { grid-template-columns: repeat(2,1fr); } }
+
+    /* ═══ SECTION SHARED ═══ */
+    section { padding: 8rem 2.5rem; }
+    .wrap { max-width: var(--max); margin: 0 auto; }
+    .s-hd { margin-bottom: 5rem; }
+    .s-hd.c { text-align: center; }
+    .eyebrow {
+      font-size: 0.9rem; font-weight: 400; font-style: italic; letter-spacing: 0.28em; color: var(--gold);
+      display: flex; align-items: center; gap: 1rem; margin-bottom: 1.1rem;
+    }
+    .eyebrow::before, .eyebrow::after { content: ''; height: 1px; background: var(--gold); opacity: 0.35; flex: 1; }
+    .s-hd:not(.c) .eyebrow { justify-content: flex-start; }
+    .s-hd:not(.c) .eyebrow::before, .s-hd:not(.c) .eyebrow::after { display: none; }
+    .s-title { font-size: clamp(2.6rem,4.5vw,3.8rem); font-weight: 700; color: var(--text-1); line-height: 1.08; letter-spacing: 0.01em; }
+    .s-title.lt { color: var(--text-lt); }
+    .s-sub { margin-top: 1.25rem; font-size: 1.15rem; font-weight: 400; line-height: 1.8; color: var(--text-3); max-width: 620px; }
+    .s-hd.c .s-sub { margin-left: auto; margin-right: auto; }
+
+    /* ═══ SERVICES ═══ */
+    #services { background: var(--bg-warm); }
+    .svc-grid { display: grid; grid-template-columns: repeat(3,1fr); border: 2px solid var(--bd); }
+    .svc { padding: 3.25rem 2.75rem; border-right: 1px solid var(--bd); border-bottom: 1px solid var(--bd); position: relative; transition: background 0.3s; }
+    .svc:nth-child(3n) { border-right: none; }
+    .svc:nth-last-child(-n+3) { border-bottom: none; }
+    .svc:hover { background: var(--bg-deep); }
+    .svc-ico { width: 40px; height: 40px; margin-bottom: 1.5rem; color: var(--gold); stroke-width: 1.5; }
+    .svc h3 { font-size: 1.6rem; font-weight: 700; color: var(--text-1); margin-bottom: 1rem; }
+    .svc p { font-size: 1.05rem; font-weight: 400; line-height: 1.8; color: var(--text-2); margin-bottom: 1.5rem; }
+    .svc ul { list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
+    .svc ul li { font-size: 1rem; font-weight: 500; color: var(--text-3); display: flex; align-items: center; gap: 0.7rem; }
+    .svc ul li::before { content: ''; width: 20px; height: 2px; background: var(--gold); flex-shrink: 0; }
+    .svc-no { position: absolute; top: 1.5rem; right: 2rem; font-family: var(--f-en); font-size: 4rem; font-weight: 800; font-style: italic; color: rgba(13,11,6,0.055); line-height: 1; user-select: none; transition: color 0.3s; }
+    .svc:hover .svc-no { color: rgba(192,144,64,0.15); }
+    @media (max-width: 920px) {
+      .svc-grid { grid-template-columns: repeat(2,1fr); }
+      .svc:nth-child(3n) { border-right: 1px solid var(--bd); }
+      .svc:nth-child(2n) { border-right: none; }
+      .svc:nth-last-child(-n+3) { border-bottom: 1px solid var(--bd); }
+      .svc:nth-last-child(-n+2) { border-bottom: none; }
+    }
+    @media (max-width: 560px) {
+      .svc-grid { grid-template-columns: 1fr; }
+      .svc { border-right: none !important; }
+      .svc:last-child { border-bottom: none !important; }
+      .svc:nth-last-child(-n+2) { border-bottom: 1px solid var(--bd) !important; }
+    }
+
+    /* ═══ GALLERY ═══ */
+    #gallery { background: var(--bg-deep); padding-bottom: 0; }
+    .gal-strip { display: flex; border-top: 2px solid var(--bd); }
+    .gi { flex: 1; aspect-ratio: 2/3; position: relative; overflow: hidden; border-right: 1px solid var(--bd); display: flex; flex-direction: column; justify-content: flex-end; padding: 2.25rem 2rem; cursor: default; transition: flex 0.55s cubic-bezier(.25,.46,.45,.94); }
+    .gi:last-child { border-right: none; }
+    .gi:hover { flex: 1.8; }
+    .gi::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(17,16,9,0.93) 0%, transparent 65%); z-index: 1; }
+    .gi-bg { position: absolute; inset: 0; transition: transform 0.55s; }
+    .gi:hover .gi-bg { transform: scale(1.06); }
+    .gi-1 .gi-bg { background: linear-gradient(150deg,#2C1E0C,#170E05); }
+    .gi-2 .gi-bg { background: linear-gradient(150deg,#142030,#080F1C); }
+    .gi-3 .gi-bg { background: linear-gradient(150deg,#1A1E0A,#0D1005); }
+    .gi-4 .gi-bg { background: linear-gradient(150deg,#281018,#14080C); }
+    .gi-5 .gi-bg { background: linear-gradient(150deg,#141C1E,#080E10); }
+    .gi-meta { position: relative; z-index: 2; }
+    .gi-couple { font-size: 1.3rem; font-weight: 600; font-style: italic; color: var(--text-lt); display: block; }
+    .gi-venue { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-top: 0.35rem; display: block; }
+    @media (max-width: 700px) {
+      .gal-strip { flex-direction: column; }
+      .gi { aspect-ratio: unset; min-height: 100px; border-right: none; border-bottom: 1px solid var(--bd); }
+    }
+
+    /* ═══ PACKAGES ═══ */
+    #packages { background: var(--bg-cream); }
+    .pkg-grid { display: grid; grid-template-columns: repeat(3,1fr); border: 2px solid var(--bd); }
+    .pkg { padding: 4rem 3rem; border-right: 1px solid var(--bd); display: flex; flex-direction: column; }
+    .pkg:last-child { border-right: none; }
+    .pkg.feat { background: var(--bg-dark); }
+    .pkg-badge { font-size: 0.88rem; font-weight: 600; font-style: italic; letter-spacing: 0.18em; color: var(--gold); display: block; margin-bottom: 1.25rem; }
+    .pkg-name { font-size: 2rem; font-weight: 700; color: var(--text-1); margin-bottom: 0.35rem; }
+    .pkg.feat .pkg-name { color: var(--text-lt); }
+    .pkg-price { font-family: var(--f-en); font-size: 3.5rem; font-weight: 700; font-style: italic; color: var(--text-1); line-height: 1; margin-bottom: 0.4rem; }
+    .pkg.feat .pkg-price { color: var(--gold-lt); }
+    .pkg-desc { font-size: 1.05rem; font-weight: 400; line-height: 1.75; color: var(--text-3); margin-bottom: 2rem; flex-grow: 0; }
+    .pkg.feat .pkg-desc { color: var(--text-lt3); }
+    .pkg-div { height: 1px; background: var(--bd); margin-bottom: 2rem; }
+    .pkg.feat .pkg-div { background: var(--bd-dk); }
+    .pkg ul { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 3rem; flex-grow: 1; }
+    .pkg ul li { font-size: 1.05rem; font-weight: 500; color: var(--text-2); display: flex; align-items: center; gap: 0.7rem; }
+    .pkg.feat ul li { color: rgba(247,240,230,0.72); }
+    .pkg ul li::before { content: ''; width: 20px; height: 2px; background: var(--gold); flex-shrink: 0; }
+    .btn-pkg { font-family: var(--f); font-size: 1rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; padding: 1.1rem 2rem; text-decoration: none; display: block; text-align: center; transition: all 0.25s; margin-top: auto; }
+    .btn-pk-o { border: 2px solid var(--bd); color: var(--text-1); }
+    .btn-pk-o:hover { background: var(--text-1); color: var(--text-lt); border-color: var(--text-1); }
+    .btn-pk-g { background: var(--gold); color: #fff; border: 2px solid var(--gold); }
+    .btn-pk-g:hover { background: var(--gold-lt); }
+    .btn-pk-i { color: var(--text-lt); border: 2px solid rgba(247,240,230,0.25); }
+    .btn-pk-i:hover { background: var(--gold); border-color: var(--gold); }
+    @media (max-width: 920px) {
+      .pkg-grid { grid-template-columns: 1fr; }
+      .pkg { border-right: none; border-bottom: 1px solid var(--bd); }
+      .pkg:last-child { border-bottom: none; }
+    }
+
+    /* ═══ TESTIMONIALS ═══ */
+    #testimonials { background: var(--bg-brown); padding: 8rem 2.5rem; }
+    .test-grid { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--bd-dk); }
+    .test { padding: 4rem 3.5rem; border-right: 1px solid var(--bd-dk); position: relative; }
+    .test:last-child { border-right: none; }
+    .stars { display: flex; gap: 5px; margin-bottom: 2rem; }
+    .star { width: 18px; height: 18px; color: var(--gold); fill: var(--gold); }
+    .test-q { font-size: 1.25rem; font-weight: 400; font-style: italic; line-height: 1.85; color: rgba(247,240,230,0.8); margin-bottom: 2.25rem; }
+    .test-who { font-size: 1rem; font-weight: 700; letter-spacing: 0.1em; color: var(--gold); }
+    .test-venue { font-size: 0.88rem; font-weight: 400; font-style: italic; color: var(--text-lt3); margin-top: 0.25rem; }
+    .test-bg-q { position: absolute; top: 1.5rem; right: 2.5rem; font-family: var(--f-en); font-size: 9rem; font-weight: 800; line-height: 1; color: rgba(247,240,230,0.035); user-select: none; }
+    @media (max-width: 700px) {
+      .test-grid { grid-template-columns: 1fr; }
+      .test { border-right: none; border-bottom: 1px solid var(--bd-dk); }
+      .test:last-child { border-bottom: none; }
+    }
+
+    /* ═══ PROCESS ═══ */
+    #process { background: var(--bg-warm); }
+    .proc-grid { display: grid; grid-template-columns: repeat(4,1fr); border: 2px solid var(--bd); }
+    .proc { padding: 3.5rem 2.75rem; border-right: 1px solid var(--bd); transition: background 0.3s; }
+    .proc:last-child { border-right: none; }
+    .proc:hover { background: var(--bg-deep); }
+    .proc-n { font-family: var(--f-en); font-size: 5rem; font-weight: 800; font-style: italic; color: rgba(13,11,6,0.07); line-height: 1; margin-bottom: 1.5rem; display: block; transition: color 0.3s; }
+    .proc:hover .proc-n { color: var(--gold); }
+    .proc h4 { font-size: 1.5rem; font-weight: 700; color: var(--text-1); margin-bottom: 0.9rem; }
+    .proc p { font-size: 1.05rem; font-weight: 400; line-height: 1.85; color: var(--text-2); }
+    @media (max-width: 920px) {
+      .proc-grid { grid-template-columns: repeat(2,1fr); }
+      .proc:nth-child(2n) { border-right: none; }
+      .proc:nth-child(1),.proc:nth-child(2) { border-bottom: 1px solid var(--bd); }
+    }
+    @media (max-width: 520px) {
+      .proc-grid { grid-template-columns: 1fr; }
+      .proc { border-right: none; border-bottom: 1px solid var(--bd); }
+      .proc:last-child { border-bottom: none; }
+    }
+
+    /* ═══ CONTACT ═══ */
+    #contact { background: var(--bg-deep); }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.65fr; border: 2px solid var(--bd); }
+    .c-info { background: var(--bg-dark); padding: 5rem 4rem; }
+    .c-info h3 { font-size: 2.2rem; font-weight: 700; font-style: italic; color: var(--text-lt); margin-bottom: 1.1rem; line-height: 1.2; }
+    .c-info > p { font-size: 1.1rem; font-weight: 400; line-height: 1.85; color: var(--text-lt3); margin-bottom: 3rem; }
+    .c-row { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.6rem; }
+    .c-ico { width: 20px; height: 20px; color: var(--gold); flex-shrink: 0; margin-top: 3px; }
+    .c-txt { font-size: 1.05rem; font-weight: 400; color: rgba(247,240,230,0.65); line-height: 1.7; }
+    .c-form { background: var(--bg-cream); padding: 5rem 4rem; }
+    .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2.25rem; margin-bottom: 2.25rem; }
+    .f-grp { display: flex; flex-direction: column; }
+    .f-grp.full { grid-column: 1/-1; }
+    label { font-family: var(--f); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-3); margin-bottom: 0.65rem; }
+    input, textarea { font-family: var(--f); font-size: 1.15rem; font-weight: 400; color: var(--text-1); background: transparent; border: none; border-bottom: 2px solid var(--bd); padding: 0.7rem 0; outline: none; transition: border-color 0.2s; width: 100%; }
+    input:focus, textarea:focus { border-color: var(--gold); }
+    input::placeholder, textarea::placeholder { color: rgba(13,11,6,0.3); }
+    textarea { resize: none; min-height: 120px; }
+    .btn-sub { font-family: var(--f); font-size: 1.05rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; background: var(--text-1); color: var(--text-lt); border: none; padding: 1.2rem 2.5rem; cursor: pointer; transition: background 0.25s; width: 100%; margin-top: 2.5rem; }
+    .btn-sub:hover { background: var(--gold); }
+    .f-ok { display: none; font-size: 1.05rem; font-style: italic; color: var(--gold); text-align: center; margin-top: 1.1rem; }
+    @media (max-width: 920px) { .contact-grid { grid-template-columns: 1fr; } .f-row { grid-template-columns: 1fr; } }
+
+    /* ═══ FOOTER ═══ */
+    footer { background: var(--bg-dark); padding: 6rem 2.5rem 3rem; border-top: 2px solid rgba(192,144,64,0.45); }
+    .foot-in { max-width: var(--max); margin: 0 auto; }
+    .foot-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; padding-bottom: 4rem; border-bottom: 1px solid var(--bd-dk); margin-bottom: 2.5rem; }
+    .foot-brand { font-family: var(--f-en); font-size: 2rem; font-weight: 800; color: var(--text-lt); display: block; margin-bottom: 0.35rem; }
+    .foot-brand-sub { font-family: var(--f-en); font-size: 0.82rem; font-weight: 400; font-style: italic; letter-spacing: 0.2em; color: var(--gold); display: block; margin-bottom: 1.5rem; }
+    .foot-tag { font-size: 1rem; font-weight: 400; line-height: 1.85; color: rgba(247,240,230,0.35); }
+    .foot-col-h { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(247,240,230,0.4); margin-bottom: 1.5rem; display: block; }
+    .foot-links { list-style: none; display: flex; flex-direction: column; gap: 0.85rem; }
+    .foot-links a { font-size: 1.05rem; font-weight: 400; color: rgba(247,240,230,0.45); text-decoration: none; transition: color 0.2s; }
+    .foot-links a:hover { color: var(--text-lt); }
+    .foot-soc { display: flex; gap: 0.8rem; }
+    .soc-a { width: 44px; height: 44px; border: 1px solid rgba(247,240,230,0.12); display: flex; align-items: center; justify-content: center; color: rgba(247,240,230,0.4); text-decoration: none; transition: all 0.25s; }
+    .soc-a:hover { border-color: var(--gold); color: var(--gold); }
+    .soc-a svg { width: 18px; height: 18px; }
+    .foot-bot { display: flex; align-items: center; justify-content: space-between; }
+    .foot-copy { font-size: 0.92rem; font-weight: 400; color: rgba(247,240,230,0.22); }
+    @media (max-width: 920px) { .foot-top { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .foot-top { grid-template-columns: 1fr; gap: 2.5rem; } }
+
+    /* ═══ ANIMATIONS ═══ */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+    .fu { opacity:0; animation: fadeUp 0.8s ease forwards; }
+    .d1 { animation-delay: 0.2s; } .d2 { animation-delay: 0.38s; } .d3 { animation-delay: 0.55s; }
+
+    /* ═══ HINDI OVERRIDES ═══ */
+    html[lang="hi"] body { line-height: 1.75; }
+    html[lang="hi"] .hero-title { font-size: clamp(2.6rem, 4.5vw, 4.8rem); }
+    html[lang="hi"] .hero-eyebrow { font-style: normal; letter-spacing: 0.05em; }
+    html[lang="hi"] .eyebrow { font-style: normal; letter-spacing: 0.05em; }
+    html[lang="hi"] .test-q { font-style: normal; }
+    html[lang="hi"] .c-info h3 { font-style: normal; }
+    html[lang="hi"] .hero-card-tag { font-style: normal; }
+    html[lang="hi"] .hero-card-name { font-style: normal; }
+    html[lang="hi"] .pkg-price { font-style: normal; }
+    html[lang="hi"] .foot-brand-sub { font-style: normal; }
+  </style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <span class="logo-name">Eternally Yours</span>
+      <span class="logo-sub" data-en="Wedding Organizer" data-hi="विवाह आयोजक">Wedding Organizer</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#services"   data-en="Services"    data-hi="सेवाएँ">Services</a></li>
+      <li><a href="#gallery"    data-en="Portfolio"   data-hi="पोर्टफोलियो">Portfolio</a></li>
+      <li><a href="#packages"   data-en="Packages"    data-hi="पैकेज">Packages</a></li>
+      <li><a href="#testimonials" data-en="Reviews"   data-hi="समीक्षाएँ">Reviews</a></li>
+    </ul>
+    <div class="nav-right">
+      <!-- Language Switcher -->
+      <div class="lang-switch" role="group" aria-label="Language selector">
+        <button class="lang-btn active" id="btn-en" onclick="setLang('en')" aria-pressed="true">
+          <span class="lang-flag">🇬🇧</span> EN
+        </button>
+        <div class="lang-sep"></div>
+        <button class="lang-btn" id="btn-hi" onclick="setLang('hi')" aria-pressed="false">
+          <span class="lang-flag">🇮🇳</span> हि
+        </button>
+      </div>
+      <a href="#contact" class="nav-cta" data-en="Enquire Now" data-hi="अभी पूछें">Enquire Now</a>
+    </div>
+    <button class="mob-btn" id="mob-btn" aria-label="Menu">
+      <i data-lucide="menu" style="width:26px;height:26px;"></i>
+    </button>
+  </div>
+  <div class="mob-menu" id="mob-menu">
+    <a href="#services"      data-en="Services"     data-hi="सेवाएँ">Services</a>
+    <a href="#gallery"       data-en="Portfolio"    data-hi="पोर्टफोलियो">Portfolio</a>
+    <a href="#packages"      data-en="Packages"     data-hi="पैकेज">Packages</a>
+    <a href="#testimonials"  data-en="Reviews"      data-hi="समीक्षाएँ">Reviews</a>
+    <a href="#contact"       data-en="Enquire Now"  data-hi="अभी पूछें">Enquire Now</a>
+  </div>
+  <div class="mob-lang">
+    <div class="lang-switch">
+      <button class="lang-btn active" onclick="setLang('en')"><span class="lang-flag">🇬🇧</span> EN</button>
+      <div class="lang-sep"></div>
+      <button class="lang-btn" onclick="setLang('hi')"><span class="lang-flag">🇮🇳</span> हि</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero" style="padding:0;">
+  <div class="hero-l">
+    <p class="hero-eyebrow fu" data-en="Wedding Planning &amp; Design" data-hi="विवाह योजना एवं डिज़ाइन">Wedding Planning &amp; Design</p>
+    <h1 class="hero-title fu d1">
+      <span data-en="Where Love<br>Stories " data-hi="जहाँ प्रेम<br>कहानियाँ ">Where Love<br>Stories </span><em data-en="Come<br>Alive" data-hi="जीवंत<br>होती हैं">Come<br>Alive</em>
+    </h1>
+    <p class="hero-body fu d2"
+       data-en="Crafting unforgettable celebrations with meticulous attention to detail, timeless elegance, and heartfelt personalization — from the very first meeting to the final dance."
+       data-hi="विशेष ध्यान, कालातीत शान और हृदयस्पर्शी वैयक्तिकरण के साथ अविस्मरणीय उत्सव बनाना — पहली मुलाकात से लेकर अंतिम नृत्य तक।">
+      Crafting unforgettable celebrations with meticulous attention to detail, timeless elegance, and heartfelt personalization — from the very first meeting to the final dance.
+    </p>
+    <div class="hero-btns fu d3">
+      <a href="#contact" class="btn-gold" data-en="Begin Planning" data-hi="योजना शुरू करें">Begin Planning</a>
+      <a href="#services" class="btn-ghost" data-en="Explore Services" data-hi="सेवाएँ देखें">Explore Services</a>
+    </div>
+  </div>
+  <div class="hero-r">
+    <div class="hero-card">
+      <div class="hero-card-frame"></div>
+      <div class="hero-card-info">
+        <span class="hero-card-tag" data-en="Featured Wedding" data-hi="विशेष विवाह">Featured Wedding</span>
+        <span class="hero-card-name">Sarah &amp; James</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STATS ══ -->
+<div class="stats">
+  <div class="stats-inner">
+    <div class="stat"><span class="stat-n">250+</span><span class="stat-l" data-en="Weddings Planned" data-hi="विवाह आयोजित">Weddings Planned</span></div>
+    <div class="stat"><span class="stat-n">12</span><span class="stat-l" data-en="Years Experience" data-hi="वर्षों का अनुभव">Years Experience</span></div>
+    <div class="stat"><span class="stat-n">98%</span><span class="stat-l" data-en="Happy Couples" data-hi="खुश जोड़े">Happy Couples</span></div>
+    <div class="stat"><span class="stat-n">15</span><span class="stat-l" data-en="Industry Awards" data-hi="उद्योग पुरस्कार">Industry Awards</span></div>
+  </div>
+</div>
+
+<!-- ══ SERVICES ══ -->
+<section id="services">
+  <div class="wrap">
+    <div class="s-hd">
+      <p class="eyebrow" data-en="What We Offer" data-hi="हम क्या प्रदान करते हैं">What We Offer</p>
+      <h2 class="s-title" data-en="Our Services" data-hi="हमारी सेवाएँ">Our Services</h2>
+      <p class="s-sub" data-en="From the grand vision to the smallest detail — we handle everything so you can be fully present on your most important day." data-hi="भव्य दृष्टि से लेकर छोटी से छोटी जानकारी तक — हम सब कुछ संभालते हैं ताकि आप अपने सबसे महत्वपूर्ण दिन पूरी तरह उपस्थित रह सकें।">From the grand vision to the smallest detail — we handle everything so you can be fully present on your most important day.</p>
+    </div>
+    <div class="svc-grid">
+      <div class="svc">
+        <span class="svc-no">01</span>
+        <i data-lucide="calendar" class="svc-ico"></i>
+        <h3 data-en="Full Planning" data-hi="पूर्ण योजना">Full Planning</h3>
+        <p data-en="Complete end-to-end wedding planning from concept to execution. We handle every detail so you can enjoy the journey." data-hi="अवधारणा से क्रियान्वयन तक संपूर्ण विवाह योजना। हम हर विवरण संभालते हैं ताकि आप इस यात्रा का आनंद ले सकें।">Complete end-to-end wedding planning from concept to execution. We handle every detail so you can enjoy the journey.</p>
+        <ul>
+          <li data-en="Vendor Management"  data-hi="विक्रेता प्रबंधन">Vendor Management</li>
+          <li data-en="Timeline Creation"  data-hi="समयरेखा निर्माण">Timeline Creation</li>
+          <li data-en="Budget Tracking"    data-hi="बजट ट्रैकिंग">Budget Tracking</li>
+        </ul>
+      </div>
+      <div class="svc">
+        <span class="svc-no">02</span>
+        <i data-lucide="palette" class="svc-ico"></i>
+        <h3 data-en="Design &amp; Décor" data-hi="डिज़ाइन एवं सजावट">Design &amp; Décor</h3>
+        <p data-en="Bespoke visual storytelling through florals, lighting, tablescapes, and immersive environments." data-hi="फूलों, रोशनी, टेबल सज्जा और मनमोहक वातावरण के माध्यम से अनूठी दृश्य कहानी।">Bespoke visual storytelling through florals, lighting, tablescapes, and immersive environments.</p>
+        <ul>
+          <li data-en="Floral Design"       data-hi="पुष्प सज्जा">Floral Design</li>
+          <li data-en="Lighting Design"     data-hi="प्रकाश सज्जा">Lighting Design</li>
+          <li data-en="Tablescape Styling"  data-hi="टेबल स्टाइलिंग">Tablescape Styling</li>
+        </ul>
+      </div>
+      <div class="svc">
+        <span class="svc-no">03</span>
+        <i data-lucide="map-pin" class="svc-ico"></i>
+        <h3 data-en="Venue Selection" data-hi="स्थान चयन">Venue Selection</h3>
+        <p data-en="Curated venue recommendations tailored to your vision, guest count, and budget." data-hi="आपकी दृष्टि, अतिथि संख्या और बजट के अनुसार अनुशंसित स्थान।">Curated venue recommendations tailored to your vision, guest count, and budget.</p>
+        <ul>
+          <li data-en="Site Visits"             data-hi="स्थल भ्रमण">Site Visits</li>
+          <li data-en="Contract Negotiation"    data-hi="अनुबंध वार्ता">Contract Negotiation</li>
+          <li data-en="Layout Planning"         data-hi="लेआउट योजना">Layout Planning</li>
+        </ul>
+      </div>
+      <div class="svc">
+        <span class="svc-no">04</span>
+        <i data-lucide="utensils" class="svc-ico"></i>
+        <h3 data-en="Catering &amp; Bar" data-hi="खानपान एवं पेय">Catering &amp; Bar</h3>
+        <p data-en="Gourmet menu curation, tastings, and beverage programs crafted for your celebration." data-hi="आपके उत्सव के लिए तैयार गोर्मे मेनू, स्वाद-परीक्षण और पेय कार्यक्रम।">Gourmet menu curation, tastings, and beverage programs crafted for your celebration.</p>
+        <ul>
+          <li data-en="Menu Design"               data-hi="मेनू डिज़ाइन">Menu Design</li>
+          <li data-en="Wine Pairing"              data-hi="वाइन पेयरिंग">Wine Pairing</li>
+          <li data-en="Dietary Accommodations"    data-hi="आहार व्यवस्था">Dietary Accommodations</li>
+        </ul>
+      </div>
+      <div class="svc">
+        <span class="svc-no">05</span>
+        <i data-lucide="music" class="svc-ico"></i>
+        <h3 data-en="Entertainment" data-hi="मनोरंजन">Entertainment</h3>
+        <p data-en="Live bands, DJs, performers, and unique entertainment experiences for every moment." data-hi="हर पल के लिए लाइव बैंड, डीजे, कलाकार और अनूठे मनोरंजन अनुभव।">Live bands, DJs, performers, and unique entertainment experiences for every moment.</p>
+        <ul>
+          <li data-en="Live Music"          data-hi="लाइव संगीत">Live Music</li>
+          <li data-en="DJ Services"         data-hi="डीजे सेवाएँ">DJ Services</li>
+          <li data-en="Special Performances" data-hi="विशेष प्रस्तुतियाँ">Special Performances</li>
+        </ul>
+      </div>
+      <div class="svc">
+        <span class="svc-no">06</span>
+        <i data-lucide="camera" class="svc-ico"></i>
+        <h3 data-en="Photo &amp; Video" data-hi="फोटो एवं वीडियो">Photo &amp; Video</h3>
+        <p data-en="Connecting you with world-class photographers and videographers to capture every moment." data-hi="हर पल को कैद करने के लिए विश्वस्तरीय फोटोग्राफर और वीडियोग्राफर से जोड़ना।">Connecting you with world-class photographers and videographers to capture every moment.</p>
+        <ul>
+          <li data-en="Photography"   data-hi="फोटोग्राफी">Photography</li>
+          <li data-en="Cinematography" data-hi="सिनेमैटोग्राफी">Cinematography</li>
+          <li data-en="Photo Booth"   data-hi="फोटो बूथ">Photo Booth</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ GALLERY ══ -->
+<section id="gallery" style="padding-bottom:0;">
+  <div class="wrap">
+    <div class="s-hd c">
+      <p class="eyebrow" data-en="Our Portfolio" data-hi="हमारा पोर्टफोलियो">Our Portfolio</p>
+      <h2 class="s-title" data-en="Recent Celebrations" data-hi="हालिया समारोह">Recent Celebrations</h2>
+      <p class="s-sub" data-en="Hover over each wedding to explore — every story is as unique as the couple we serve." data-hi="हर विवाह पर होवर करें और अन्वेषण करें — हर कहानी उतनी ही अनूठी है जितना वह जोड़ा।">Hover over each wedding to explore — every story is as unique as the couple we serve.</p>
+    </div>
+  </div>
+  <div class="gal-strip">
+    <div class="gi gi-1"><div class="gi-bg"></div><div class="gi-meta"><span class="gi-couple">Sarah &amp; James</span><span class="gi-venue" data-en="Garden Estate" data-hi="गार्डन एस्टेट">Garden Estate</span></div></div>
+    <div class="gi gi-2"><div class="gi-bg"></div><div class="gi-meta"><span class="gi-couple">Emily &amp; Raj</span><span class="gi-venue" data-en="Vineyard" data-hi="अंगूरी बाग">Vineyard</span></div></div>
+    <div class="gi gi-3"><div class="gi-bg"></div><div class="gi-meta"><span class="gi-couple">Mia &amp; Leo</span><span class="gi-venue" data-en="Grand Ballroom" data-hi="ग्रैंड बॉलरूम">Grand Ballroom</span></div></div>
+    <div class="gi gi-4"><div class="gi-bg"></div><div class="gi-meta"><span class="gi-couple">Ava &amp; Noah</span><span class="gi-venue" data-en="Beachfront" data-hi="समुद्र तट">Beachfront</span></div></div>
+    <div class="gi gi-5"><div class="gi-bg"></div><div class="gi-meta"><span class="gi-couple">Lily &amp; Ethan</span><span class="gi-venue" data-en="Rooftop" data-hi="रूफटॉप">Rooftop</span></div></div>
+  </div>
+</section>
+
+<!-- ══ PACKAGES ══ -->
+<section id="packages">
+  <div class="wrap">
+    <div class="s-hd c">
+      <p class="eyebrow" data-en="Investment" data-hi="निवेश">Investment</p>
+      <h2 class="s-title" data-en="Our Packages" data-hi="हमारे पैकेज">Our Packages</h2>
+      <p class="s-sub" data-en="Transparent pricing, tailored to your needs. Every package includes our personal commitment to excellence." data-hi="पारदर्शी मूल्य निर्धारण, आपकी जरूरतों के अनुसार। हर पैकेज में उत्कृष्टता के प्रति हमारी व्यक्तिगत प्रतिबद्धता शामिल है।">Transparent pricing, tailored to your needs. Every package includes our personal commitment to excellence.</p>
+    </div>
+    <div class="pkg-grid">
+      <div class="pkg">
+        <span class="pkg-badge" data-en="Essential" data-hi="आवश्यक">Essential</span>
+        <p class="pkg-name" data-en="Day-of Coordination" data-hi="दिन की समन्वय">Day-of Coordination</p>
+        <p class="pkg-price">$3,500</p>
+        <p class="pkg-desc" data-en="Perfect for couples who have planned their wedding but need expert on-the-day management." data-hi="उन जोड़ों के लिए आदर्श जिन्होंने विवाह की योजना बनाई है लेकिन दिन के विशेषज्ञ प्रबंधन की आवश्यकता है।">Perfect for couples who have planned their wedding but need expert on-the-day management.</p>
+        <div class="pkg-div"></div>
+        <ul>
+          <li data-en="Timeline management"  data-hi="समयरेखा प्रबंधन">Timeline management</li>
+          <li data-en="Vendor coordination"  data-hi="विक्रेता समन्वय">Vendor coordination</li>
+          <li data-en="Rehearsal direction"  data-hi="रिहर्सल निर्देशन">Rehearsal direction</li>
+          <li data-en="Emergency kit"        data-hi="आपातकालीन किट">Emergency kit</li>
+        </ul>
+        <a href="#contact" class="btn-pkg btn-pk-o" data-en="Select Package" data-hi="पैकेज चुनें">Select Package</a>
+      </div>
+      <div class="pkg feat">
+        <span class="pkg-badge" data-en="★ Most Popular" data-hi="★ सबसे लोकप्रिय">★ Most Popular</span>
+        <p class="pkg-name" data-en="Full Planning" data-hi="पूर्ण योजना">Full Planning</p>
+        <p class="pkg-price">$8,500</p>
+        <p class="pkg-desc" data-en="Our most comprehensive offering — 12 months of dedicated planning from vision to execution." data-hi="हमारी सबसे व्यापक पेशकश — दृष्टि से क्रियान्वयन तक 12 महीने की समर्पित योजना।">Our most comprehensive offering — 12 months of dedicated planning from vision to execution.</p>
+        <div class="pkg-div"></div>
+        <ul>
+          <li data-en="Everything in Essential"    data-hi="आवश्यक सब कुछ">Everything in Essential</li>
+          <li data-en="Full planning (12 months)"  data-hi="पूर्ण योजना (12 माह)">Full planning (12 months)</li>
+          <li data-en="Design &amp; décor concept" data-hi="डिज़ाइन एवं सजावट">Design &amp; décor concept</li>
+          <li data-en="Budget management"          data-hi="बजट प्रबंधन">Budget management</li>
+          <li data-en="Venue sourcing"             data-hi="स्थान खोज">Venue sourcing</li>
+        </ul>
+        <a href="#contact" class="btn-pkg btn-pk-g" data-en="Select Package" data-hi="पैकेज चुनें">Select Package</a>
+      </div>
+      <div class="pkg">
+        <span class="pkg-badge" data-en="Luxury" data-hi="लक्जरी">Luxury</span>
+        <p class="pkg-name" data-en="Bespoke Experience" data-hi="विशेष अनुभव">Bespoke Experience</p>
+        <p class="pkg-price">$15,000+</p>
+        <p class="pkg-desc" data-en="The ultimate white-glove service for couples seeking an extraordinary destination celebration." data-hi="असाधारण गंतव्य समारोह चाहने वाले जोड़ों के लिए अंतिम व्हाइट-ग्लव सेवा।">The ultimate white-glove service for couples seeking an extraordinary destination celebration.</p>
+        <div class="pkg-div"></div>
+        <ul>
+          <li data-en="Everything in Complete"      data-hi="सब कुछ शामिल">Everything in Complete</li>
+          <li data-en="Destination coordination"    data-hi="गंतव्य समन्वय">Destination coordination</li>
+          <li data-en="Custom stationery"           data-hi="कस्टम स्टेशनरी">Custom stationery</li>
+          <li data-en="Guest concierge"             data-hi="अतिथि कॉन्सीयर्ज">Guest concierge</li>
+          <li data-en="Honeymoon planning"          data-hi="हनीमून योजना">Honeymoon planning</li>
+        </ul>
+        <a href="#contact" class="btn-pkg btn-pk-o" data-en="Select Package" data-hi="पैकेज चुनें">Select Package</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TESTIMONIALS ══ -->
+<section id="testimonials">
+  <div class="wrap">
+    <div class="s-hd c">
+      <p class="eyebrow" style="color:var(--gold-lt);" data-en="Love Letters" data-hi="प्रेम पत्र">Love Letters</p>
+      <h2 class="s-title lt" data-en="From Our Couples" data-hi="हमारे जोड़ों से">From Our Couples</h2>
+      <p class="s-sub" style="color:var(--text-lt3);" data-en="Don't take our word for it — hear from the couples who trusted us with their most important day." data-hi="केवल हमारी बात पर भरोसा न करें — उन जोड़ों से सुनें जिन्होंने अपने सबसे महत्वपूर्ण दिन के लिए हम पर भरोसा किया।">Don't take our word for it — hear from the couples who trusted us with their most important day.</p>
+    </div>
+    <div class="test-grid">
+      <div class="test">
+        <div class="test-bg-q">"</div>
+        <div class="stars">
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="test-q" data-en="&ldquo;They turned our wildest dreams into reality. Every detail was perfect — from the ceremony arch to the final sparkler exit. We couldn't have imagined a more magical day.&rdquo;" data-hi="&ldquo;उन्होंने हमारे सबसे बड़े सपनों को हकीकत में बदल दिया। हर विवरण परफेक्ट था — समारोह के आर्च से लेकर अंतिम स्पार्कलर एग्जिट तक। हम इससे अधिक जादुई दिन की कल्पना भी नहीं कर सकते थे।&rdquo;">&ldquo;They turned our wildest dreams into reality. Every detail was perfect — from the ceremony arch to the final sparkler exit. We couldn't have imagined a more magical day.&rdquo;</p>
+        <p class="test-who">Sarah &amp; James</p>
+        <p class="test-venue" data-en="Garden Estate, California" data-hi="गार्डन एस्टेट, कैलिफोर्निया">Garden Estate, California</p>
+      </div>
+      <div class="test">
+        <div class="test-bg-q">"</div>
+        <div class="stars">
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="test-q" data-en="&ldquo;Planning a multicultural wedding felt overwhelming until we found this team. They honored both our traditions beautifully and made every single guest feel completely at home.&rdquo;" data-hi="&ldquo;बहुसांस्कृतिक विवाह की योजना बनाना बहुत कठिन लग रहा था जब तक हमें यह टीम नहीं मिली। उन्होंने हमारी दोनों परंपराओं को खूबसूरती से सम्मानित किया और हर अतिथि को पूरी तरह घर जैसा महसूस कराया।&rdquo;">&ldquo;Planning a multicultural wedding felt overwhelming until we found this team. They honored both our traditions beautifully and made every single guest feel completely at home.&rdquo;</p>
+        <p class="test-who">Emily &amp; Raj</p>
+        <p class="test-venue" data-en="Vineyard Estate, Napa Valley" data-hi="विनयार्ड एस्टेट, नापा वैली">Vineyard Estate, Napa Valley</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PROCESS ══ -->
+<section id="process">
+  <div class="wrap">
+    <div class="s-hd c">
+      <p class="eyebrow" data-en="How It Works" data-hi="यह कैसे काम करता है">How It Works</p>
+      <h2 class="s-title" data-en="Our Simple Process" data-hi="हमारी सरल प्रक्रिया">Our Simple Process</h2>
+      <p class="s-sub" data-en="Four steps is all it takes to go from dream to reality. We make the journey as joyful as the destination." data-hi="सपने से हकीकत तक जाने के लिए बस चार कदम काफी हैं। हम यात्रा को मंजिल जितना ही आनंददायक बनाते हैं।">Four steps is all it takes to go from dream to reality. We make the journey as joyful as the destination.</p>
+    </div>
+    <div class="proc-grid">
+      <div class="proc">
+        <span class="proc-n">01</span>
+        <h4 data-en="Consultation" data-hi="परामर्श">Consultation</h4>
+        <p data-en="Share your vision, style, and dreams with us over a relaxed discovery session — no pressure, just honest conversation." data-hi="एक आरामदायक खोज सत्र में हमारे साथ अपनी दृष्टि, शैली और सपने साझा करें — कोई दबाव नहीं, बस ईमानदार बातचीत।">Share your vision, style, and dreams with us over a relaxed discovery session — no pressure, just honest conversation.</p>
+      </div>
+      <div class="proc">
+        <span class="proc-n">02</span>
+        <h4 data-en="Design" data-hi="डिज़ाइन">Design</h4>
+        <p data-en="We create a bespoke concept board and fully detailed event plan precisely crafted around your unique vision." data-hi="हम आपकी अनूठी दृष्टि के आधार पर एक विशेष कॉन्सेप्ट बोर्ड और पूरी तरह विस्तृत इवेंट प्लान तैयार करते हैं।">We create a bespoke concept board and fully detailed event plan precisely crafted around your unique vision.</p>
+      </div>
+      <div class="proc">
+        <span class="proc-n">03</span>
+        <h4 data-en="Coordinate" data-hi="समन्वय">Coordinate</h4>
+        <p data-en="We manage all vendors, logistics, timelines, and communications entirely on your behalf — every detail covered." data-hi="हम आपकी ओर से सभी विक्रेताओं, लॉजिस्टिक्स, समयसीमाओं और संचार का प्रबंधन करते हैं — हर विवरण का ध्यान रखा जाता है।">We manage all vendors, logistics, timelines, and communications entirely on your behalf — every detail covered.</p>
+      </div>
+      <div class="proc">
+        <span class="proc-n">04</span>
+        <h4 data-en="Celebrate" data-hi="उत्सव मनाएँ">Celebrate</h4>
+        <p data-en="Arrive as guests at your own wedding and enjoy every single moment while we flawlessly handle the rest." data-hi="अपनी शादी में अतिथि के रूप में आएँ और हर एक पल का आनंद लें जबकि हम बाकी सब कुछ निर्दोष रूप से संभालते हैं।">Arrive as guests at your own wedding and enjoy every single moment while we flawlessly handle the rest.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CONTACT ══ -->
+<section id="contact">
+  <div class="wrap">
+    <div class="s-hd c">
+      <p class="eyebrow" data-en="Get In Touch" data-hi="संपर्क करें">Get In Touch</p>
+      <h2 class="s-title" data-en="Let's Plan Your Day" data-hi="आपका दिन योजना बनाएँ">Let's Plan Your Day</h2>
+      <p class="s-sub" data-en="Ready to begin? Tell us about your vision and we'll get back to you within 24 hours." data-hi="शुरू करने के लिए तैयार हैं? हमें अपनी दृष्टि बताएँ और हम 24 घंटे के भीतर आपसे संपर्क करेंगे।">Ready to begin? Tell us about your vision and we'll get back to you within 24 hours.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="c-info">
+        <h3 data-en="We'd love to hear from you" data-hi="हम आपसे सुनना चाहेंगे">We'd love to hear from you</h3>
+        <p data-en="Creating timeless celebrations that reflect your unique love story. Based in California, available worldwide for destination weddings." data-hi="आपकी अनूठी प्रेम कहानी को दर्शाने वाले कालातीत समारोह बनाना। कैलिफोर्निया में स्थित, गंतव्य विवाहों के लिए विश्वव्यापी उपलब्ध।">Creating timeless celebrations that reflect your unique love story. Based in California, available worldwide for destination weddings.</p>
+        <div class="c-row"><i data-lucide="map-pin" class="c-ico"></i><span class="c-txt" data-en="Los Angeles, CA<br>Available Worldwide" data-hi="लॉस एंजेलिस, CA<br>विश्वव्यापी उपलब्ध">Los Angeles, CA<br>Available Worldwide</span></div>
+        <div class="c-row"><i data-lucide="mail" class="c-ico"></i><span class="c-txt">hello@eternallyyours.com</span></div>
+        <div class="c-row"><i data-lucide="phone" class="c-ico"></i><span class="c-txt">+1 (310) 555-0192</span></div>
+      </div>
+      <div class="c-form">
+        <form id="cform">
+          <div class="f-row">
+            <div class="f-grp">
+              <label for="n1" data-en="Your Name" data-hi="आपका नाम">Your Name</label>
+              <input id="n1" type="text" data-placeholder-en="Full name" data-placeholder-hi="पूरा नाम" placeholder="Full name">
+            </div>
+            <div class="f-grp">
+              <label for="n2" data-en="Partner's Name" data-hi="साथी का नाम">Partner's Name</label>
+              <input id="n2" type="text" data-placeholder-en="Full name" data-placeholder-hi="पूरा नाम" placeholder="Full name">
+            </div>
+          </div>
+          <div class="f-row">
+            <div class="f-grp">
+              <label for="em" data-en="Email Address" data-hi="ईमेल पता">Email Address</label>
+              <input id="em" type="email" data-placeholder-en="your@email.com" data-placeholder-hi="your@email.com" placeholder="your@email.com">
+            </div>
+            <div class="f-grp">
+              <label for="dt" data-en="Wedding Date" data-hi="विवाह की तिथि">Wedding Date</label>
+              <input id="dt" type="date">
+            </div>
+          </div>
+          <div class="f-row" style="margin-bottom:0">
+            <div class="f-grp full">
+              <label for="msg" data-en="Tell Us About Your Vision" data-hi="अपनी दृष्टि हमें बताएँ">Tell Us About Your Vision</label>
+              <textarea id="msg" data-placeholder-en="Share your dream wedding details, venue ideas, style preferences..." data-placeholder-hi="अपने स्वप्न विवाह का विवरण, स्थान के विचार, शैली की प्राथमिकताएँ साझा करें..." placeholder="Share your dream wedding details, venue ideas, style preferences..."></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn-sub" data-en="Send Enquiry" data-hi="जिज्ञासा भेजें">Send Enquiry</button>
+          <p class="f-ok" id="f-ok" data-en="✓ Thank you — we'll be in touch within 24 hours." data-hi="✓ धन्यवाद — हम 24 घंटे के भीतर संपर्क करेंगे।">✓ Thank you — we'll be in touch within 24 hours.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="foot-in">
+    <div class="foot-top">
+      <div>
+        <span class="foot-brand">Eternally Yours</span>
+        <span class="foot-brand-sub" data-en="Wedding Organizer" data-hi="विवाह आयोजक">Wedding Organizer</span>
+        <p class="foot-tag" data-en="Creating timeless celebrations that reflect your unique love story. Based in California, available worldwide for destination weddings." data-hi="आपकी अनूठी प्रेम कहानी को दर्शाने वाले कालातीत समारोह बनाना। कैलिफोर्निया में स्थित, गंतव्य विवाहों के लिए विश्वव्यापी उपलब्ध।">Creating timeless celebrations that reflect your unique love story. Based in California, available worldwide for destination weddings.</p>
+      </div>
+      <div>
+        <span class="foot-col-h" data-en="Services" data-hi="सेवाएँ">Services</span>
+        <ul class="foot-links">
+          <li><a href="#services" data-en="Full Planning"     data-hi="पूर्ण योजना">Full Planning</a></li>
+          <li><a href="#services" data-en="Design &amp; Décor" data-hi="डिज़ाइन एवं सजावट">Design &amp; Décor</a></li>
+          <li><a href="#services" data-en="Venue Selection"   data-hi="स्थान चयन">Venue Selection</a></li>
+          <li><a href="#services" data-en="Photo &amp; Video"  data-hi="फोटो एवं वीडियो">Photo &amp; Video</a></li>
+        </ul>
+      </div>
+      <div>
+        <span class="foot-col-h" data-en="Navigate" data-hi="नेविगेट">Navigate</span>
+        <ul class="foot-links">
+          <li><a href="#gallery"       data-en="Portfolio"   data-hi="पोर्टफोलियो">Portfolio</a></li>
+          <li><a href="#packages"      data-en="Packages"    data-hi="पैकेज">Packages</a></li>
+          <li><a href="#testimonials"  data-en="Reviews"     data-hi="समीक्षाएँ">Reviews</a></li>
+          <li><a href="#contact"       data-en="Contact"     data-hi="संपर्क">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <span class="foot-col-h" data-en="Connect" data-hi="जुड़ें">Connect</span>
+        <div class="foot-soc">
+          <a href="#" class="soc-a" aria-label="Instagram"><i data-lucide="instagram"></i></a>
+          <a href="#" class="soc-a" aria-label="Facebook"><i data-lucide="facebook"></i></a>
+          <a href="#" class="soc-a" aria-label="Email"><i data-lucide="mail"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <p class="foot-copy" data-en="© 2025 Eternally Yours. All rights reserved." data-hi="© 2025 Eternally Yours. सर्वाधिकार सुरक्षित।">© 2025 Eternally Yours. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  lucide.createIcons();
+
+  /* ── Mobile menu ── */
+  document.getElementById('mob-btn').addEventListener('click', () => {
+    document.getElementById('mob-menu').classList.toggle('open');
+  });
+
+  /* ── Smooth scroll ── */
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); document.getElementById('mob-menu').classList.remove('open'); }
+    });
+  });
+
+  /* ── Contact form ── */
+  document.getElementById('cform').addEventListener('submit', e => {
+    e.preventDefault();
+    const ok = document.getElementById('f-ok');
+    ok.style.display = 'block';
+    e.target.reset();
+    setTimeout(() => ok.style.display = 'none', 5000);
+  });
+
+  /* ══════════════════════════════════════
+     LANGUAGE SWITCHER
+  ══════════════════════════════════════ */
+  let currentLang = 'en';
+
+  function setLang(lang) {
+    if (lang === currentLang) return;
+    currentLang = lang;
+
+    // Set html lang attribute (triggers CSS font switch)
+    document.documentElement.lang = lang;
+
+    // Update all [data-en] / [data-hi] elements
+    document.querySelectorAll('[data-en]').forEach(el => {
+      const val = el.getAttribute('data-' + lang);
+      if (val === null) return;
+      // Use innerHTML so Hindi text with <br> and entities renders correctly
+      el.innerHTML = val;
+    });
+
+    // Handle elements that contain mixed children (hero title span + em)
+    // Already handled above since we put data-en/hi on the inner spans
+
+    // Placeholders
+    document.querySelectorAll('[data-placeholder-en]').forEach(el => {
+      el.placeholder = el.getAttribute('data-placeholder-' + lang) || '';
+    });
+
+    // Update page title
+    const titles = { en: 'Eternally Yours — Wedding Organizer', hi: 'Eternally Yours — विवाह आयोजक' };
+    document.title = titles[lang];
+
+    // Update lang buttons active state
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      const isEn = btn.id === 'btn-en' || btn.textContent.trim().includes('EN');
+      const isHi = btn.textContent.trim().includes('हि');
+      if (lang === 'en') btn.classList.toggle('active', isEn);
+      if (lang === 'hi') btn.classList.toggle('active', isHi);
+      btn.setAttribute('aria-pressed', btn.classList.contains('active'));
+    });
+  }
+</script>
+</body>
+</html>
